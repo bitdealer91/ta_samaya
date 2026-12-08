@@ -30,6 +30,7 @@
     <main>
       <section class="scroll-scene hero-scene" id="top" aria-labelledby="hero-title">
         <span class="portfolio-anchor" id="portfolio" aria-hidden="true"></span>
+        <span class="contacts-anchor" id="contacts" aria-hidden="true"></span>
         <div class="sticky-stage">
           <video
             id="hero-video"
@@ -39,6 +40,16 @@
             playsinline
             preload="auto"
             aria-label="Переход от портрета Виктории к ноутбуку"
+          ></video>
+
+          <video
+            id="final-video"
+            class="stage-video final-video"
+            data-src="assets/second.mp4"
+            muted
+            playsinline
+            preload="metadata"
+            aria-label="Финальная сцена с контактами"
           ></video>
 
           <div class="hero-copy" id="hero-copy">
@@ -98,20 +109,6 @@
               <p class="screen-status" aria-hidden="true"><span></span> ACTIVE MOTION</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="scroll-scene final-scene" id="contacts" aria-labelledby="contacts-title">
-        <div class="sticky-stage final-stage">
-          <video
-            id="final-video"
-            class="stage-video final-video"
-            data-src="assets/second.mp4"
-            muted
-            playsinline
-            preload="metadata"
-            aria-label="Финальная сцена с контактами"
-          ></video>
 
           <div class="contacts-panel" id="contacts-panel">
             <div class="contact-intro">

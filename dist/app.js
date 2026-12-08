@@ -1,13 +1,13 @@
 const heroScene = document.querySelector('.hero-scene');
-const finalScene = document.querySelector('.final-scene');
 const header = document.querySelector('.site-header');
 const heroVideo = document.querySelector('#hero-video');
 const finalVideo = document.querySelector('#final-video');
 const heroCopy = document.querySelector('#hero-copy');
 const scrollCue = document.querySelector('.scroll-cue');
-const finalStage = document.querySelector('.final-stage');
+const stickyStage = document.querySelector('.sticky-stage');
 const projectsLayer = document.querySelector('.projects');
 const contactsPanel = document.querySelector('#contacts-panel');
+const footerSignature = document.querySelector('.footer-signature');
 const caseControl = document.querySelector('#case-control');
 const projectCopy = document.querySelector('#project-copy');
 const projectName = document.querySelector('#project-name');
@@ -37,9 +37,11 @@ let mediaInitialized = false;
 const scrubState = new WeakMap();
 const objectUrls = [];
 const scrubVideos = [heroVideo, finalVideo];
-const PROJECT_START = 210 / 400;
-const REVERSE_START = 290 / 400;
-const PROJECT_FADE = 18 / 400;
+const PROJECT_START = 210 / 620;
+const REVERSE_START = 290 / 620;
+const REVERSE_END = 400 / 620;
+const SECOND_FADE_END = 412 / 620;
+const PROJECT_FADE = 18 / 620;
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -99,16 +101,18 @@ function alignLaptopScreen() {
 function updateScrollState() {
   raf = 0;
   const heroProgress = progressThrough(heroScene);
-  const finalProgress = progressThrough(finalScene);
   const forwardProgress = clamp(heroProgress / PROJECT_START);
-  const reverseProgress = clamp((heroProgress - REVERSE_START) / (1 - REVERSE_START));
+  const reverseProgress = clamp((heroProgress - REVERSE_START) / (REVERSE_END - REVERSE_START));
   const heroVideoProgress = heroProgress <= REVERSE_START ? forwardProgress : 1 - reverseProgress;
   const projectReveal = clamp((heroProgress - (PROJECT_START - PROJECT_FADE)) / PROJECT_FADE);
   const projectHide = 1 - clamp((heroProgress - REVERSE_START) / PROJECT_FADE);
   const projectPresence = Math.min(projectReveal, projectHide);
+  const finalReveal = clamp((heroProgress - REVERSE_END) / (SECOND_FADE_END - REVERSE_END));
+  const finalProgress = clamp((heroProgress - SECOND_FADE_END) / (1 - SECOND_FADE_END));
 
   setScrubbedTime(heroVideo, heroVideoProgress);
   setScrubbedTime(finalVideo, finalProgress);
+  finalVideo.style.opacity = finalReveal.toFixed(3);
 
   const heroOpacity = 1 - clamp((forwardProgress - 0.08) / 0.25);
   heroCopy.style.opacity = heroOpacity.toFixed(3);
@@ -123,9 +127,10 @@ function updateScrollState() {
   contactsPanel.style.opacity = contactsProgress.toFixed(3);
   contactsPanel.style.transform = `translateY(${(1 - contactsProgress) * 32}px)`;
   contactsPanel.style.pointerEvents = contactsProgress > 0.72 ? 'auto' : 'none';
+  footerSignature.style.opacity = finalReveal.toFixed(3);
 
   header.classList.toggle('is-scrolled', window.scrollY > 24);
-  finalStage.classList.toggle('is-complete', contactsProgress > 0.98);
+  stickyStage.classList.toggle('is-complete', contactsProgress > 0.98);
 }
 
 function requestScrollUpdate() {

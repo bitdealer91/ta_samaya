@@ -140,16 +140,24 @@ a {
 }
 
 .hero-scene {
-  height: 500vh;
+  height: 720vh;
 }
 
-.portfolio-anchor {
+.portfolio-anchor,
+.contacts-anchor {
   position: absolute;
-  top: 210vh;
   left: 0;
   width: 1px;
   height: 1px;
   pointer-events: none;
+}
+
+.portfolio-anchor {
+  top: 210vh;
+}
+
+.contacts-anchor {
+  top: 412vh;
 }
 
 .sticky-stage {
@@ -579,15 +587,10 @@ a {
   box-shadow: 0 0 0 .22rem rgba(215,255,54,.2);
 }
 
-.final-scene {
-  z-index: 7;
-  height: 300vh;
-  background: var(--paper);
-}
-
 .final-video {
   z-index: 1;
-  opacity: 1;
+  opacity: 0;
+  will-change: opacity;
 }
 
 .contacts-panel {
@@ -663,6 +666,7 @@ a {
   color: rgba(34,34,36,.52);
   font-size: .62rem;
   letter-spacing: .09em;
+  opacity: 0;
 }
 
 .noscript {
