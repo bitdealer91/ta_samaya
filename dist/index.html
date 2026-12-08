@@ -29,6 +29,7 @@
 
     <main>
       <section class="scroll-scene hero-scene" id="top" aria-labelledby="hero-title">
+        <span class="portfolio-anchor" id="portfolio" aria-hidden="true"></span>
         <div class="sticky-stage">
           <video
             id="hero-video"
@@ -52,77 +53,56 @@
             <span>scroll</span>
             <i></i>
           </div>
-        </div>
-      </section>
+          <div class="projects" aria-labelledby="project-name" aria-hidden="true">
+            <div class="project-stage">
+              <div class="screen-composite" id="screen-composite" aria-label="Видео активного проекта">
+                <article class="project-visual votre is-active" data-project="0" aria-hidden="false">
+                  <div class="visual-grid"></div>
+                  <div class="orb orb-a"></div>
+                  <div class="orb orb-b"></div>
+                  <div class="light-beam"></div>
+                  <p class="visual-kicker">INTERIOR LIGHT / 01</p>
+                  <strong>VÔTRE</strong>
+                  <span class="visual-caption">DESIGNING THE WAY LIGHT LIVES</span>
+                </article>
 
-      <section class="projects" id="portfolio" aria-labelledby="project-name">
-        <div class="project-stage">
-          <video
-            id="shell-video"
-            class="stage-video shell-video"
-            data-src="assets/first.mp4"
-            muted
-            playsinline
-            preload="auto"
-            aria-hidden="true"
-          ></video>
+                <article class="project-visual signature" data-project="1" aria-hidden="true">
+                  <div class="signature-lines"></div>
+                  <p class="visual-kicker">OFFICE SYSTEM / 02</p>
+                  <strong>SIGNATURE</strong>
+                  <span class="signature-block">NEW<br />FORM</span>
+                  <span class="visual-caption">STRUCTURE. RHYTHM. CONFIDENCE.</span>
+                </article>
 
-          <div class="screen-composite" id="screen-composite" aria-label="Видео активного проекта">
-            <article class="project-visual votre is-active" data-project="0" aria-hidden="false">
-              <div class="visual-grid"></div>
-              <div class="orb orb-a"></div>
-              <div class="orb orb-b"></div>
-              <div class="light-beam"></div>
-              <p class="visual-kicker">INTERIOR LIGHT / 01</p>
-              <strong>VÔTRE</strong>
-              <span class="visual-caption">DESIGNING THE WAY LIGHT LIVES</span>
-            </article>
+                <article class="project-visual velora" data-project="2" aria-hidden="true">
+                  <div class="velora-silhouette"></div>
+                  <div class="velora-stroke"></div>
+                  <p class="visual-kicker">QUIET POWER / 03</p>
+                  <strong>VELORA</strong>
+                  <span class="visual-caption">MADE TO FEEL UNSTOPPABLE</span>
+                </article>
+              </div>
 
-            <article class="project-visual signature" data-project="1" aria-hidden="true">
-              <div class="signature-lines"></div>
-              <p class="visual-kicker">OFFICE SYSTEM / 02</p>
-              <strong>SIGNATURE</strong>
-              <span class="signature-block">NEW<br />FORM</span>
-              <span class="visual-caption">STRUCTURE. RHYTHM. CONFIDENCE.</span>
-            </article>
+              <div class="project-copy" id="project-copy" aria-live="polite">
+                <h2 id="project-name">vôtre design</h2>
+                <p id="project-description">
+                  свет, который формирует пространство,<br />создан для выразительных интерьеров.
+                </p>
+              </div>
 
-            <article class="project-visual velora" data-project="2" aria-hidden="true">
-              <div class="velora-silhouette"></div>
-              <div class="velora-stroke"></div>
-              <p class="visual-kicker">QUIET POWER / 03</p>
-              <strong>VELORA</strong>
-              <span class="visual-caption">MADE TO FEEL UNSTOPPABLE</span>
-            </article>
+              <button class="case-control" id="case-control" type="button" aria-label="Показать следующий кейс">
+                <span class="case-arrow" aria-hidden="true">→</span>
+                <span class="case-label">следующий<br />кейс</span>
+              </button>
+
+              <p class="screen-status" aria-hidden="true"><span></span> ACTIVE MOTION</p>
+            </div>
           </div>
-
-          <div class="project-copy" id="project-copy" aria-live="polite">
-            <h2 id="project-name">vôtre design</h2>
-            <p id="project-description">
-              свет, который формирует пространство,<br />создан для выразительных интерьеров.
-            </p>
-          </div>
-
-          <button class="case-control" id="case-control" type="button" aria-label="Показать следующий кейс">
-            <span class="case-arrow" aria-hidden="true">→</span>
-            <span class="case-label">следующий<br />кейс</span>
-          </button>
-
-          <p class="screen-status" aria-hidden="true"><span></span> ACTIVE MOTION</p>
         </div>
       </section>
 
       <section class="scroll-scene final-scene" id="contacts" aria-labelledby="contacts-title">
         <div class="sticky-stage final-stage">
-          <video
-            id="final-underlay"
-            class="stage-video final-underlay"
-            data-src="assets/first.mp4"
-            muted
-            playsinline
-            preload="metadata"
-            aria-hidden="true"
-          ></video>
-
           <video
             id="final-video"
             class="stage-video final-video"

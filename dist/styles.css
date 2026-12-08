@@ -140,11 +140,19 @@ a {
 }
 
 .hero-scene {
-  height: 310vh;
+  height: 410vh;
 }
 
-.sticky-stage,
-.project-stage {
+.portfolio-anchor {
+  position: absolute;
+  top: 210vh;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.sticky-stage {
   position: sticky;
   top: 0;
   width: 100%;
@@ -226,19 +234,26 @@ a {
 }
 
 .projects {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 6;
-  height: 100svh;
-  min-height: 640px;
-  background: var(--paper);
+  height: 100%;
+  opacity: 0;
+  transform: translateY(1.125rem);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.projects.is-active {
+  pointer-events: auto;
 }
 
 .project-stage {
-  position: relative;
-}
-
-.shell-video {
-  z-index: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .screen-composite {
@@ -570,14 +585,9 @@ a {
   background: var(--paper);
 }
 
-.final-underlay {
-  z-index: 0;
-}
-
 .final-video {
   z-index: 1;
-  opacity: 0;
-  will-change: opacity;
+  opacity: 1;
 }
 
 .contacts-panel {

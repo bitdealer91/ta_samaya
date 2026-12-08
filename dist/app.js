@@ -2,11 +2,11 @@ const heroScene = document.querySelector('.hero-scene');
 const finalScene = document.querySelector('.final-scene');
 const header = document.querySelector('.site-header');
 const heroVideo = document.querySelector('#hero-video');
-const shellVideo = document.querySelector('#shell-video');
-const finalUnderlay = document.querySelector('#final-underlay');
 const finalVideo = document.querySelector('#final-video');
 const heroCopy = document.querySelector('#hero-copy');
+const scrollCue = document.querySelector('.scroll-cue');
 const finalStage = document.querySelector('.final-stage');
+const projectsLayer = document.querySelector('.projects');
 const contactsPanel = document.querySelector('#contacts-panel');
 const caseControl = document.querySelector('#case-control');
 const projectCopy = document.querySelector('#project-copy');
@@ -36,7 +36,9 @@ let raf = 0;
 let mediaInitialized = false;
 const scrubState = new WeakMap();
 const objectUrls = [];
-const scrubVideos = [heroVideo, shellVideo, finalUnderlay, finalVideo];
+const scrubVideos = [heroVideo, finalVideo];
+const PROJECT_START = 210 / 310;
+const FINAL_VIDEO_START = 1.65;
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -47,9 +49,11 @@ function progressThrough(element) {
   return clamp(-rect.top / scrollable);
 }
 
-function setScrubbedTime(video, progress) {
+function setScrubbedTime(video, progress, startTime = 0) {
   if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-  const target = clamp(progress) * Math.max(0, video.duration - 0.015);
+  const endTime = Math.max(0, video.duration - 0.015);
+  const safeStart = clamp(startTime, 0, endTime);
+  const target = safeStart + clamp(progress) * (endTime - safeStart);
   const state = scrubState.get(video) || { target: 0 };
   state.target = target;
   scrubState.set(video, state);
@@ -83,8 +87,8 @@ function whenMetadataIsReady(video, callback) {
 
 function alignLaptopScreen() {
   const stage = screenComposite.parentElement.getBoundingClientRect();
-  const sourceWidth = shellVideo.videoWidth || 1920;
-  const sourceHeight = shellVideo.videoHeight || 1080;
+  const sourceWidth = heroVideo.videoWidth || 1920;
+  const sourceHeight = heroVideo.videoHeight || 1080;
   const scale = Math.max(stage.width / sourceWidth, stage.height / sourceHeight);
   const renderedWidth = sourceWidth * scale;
   const renderedHeight = sourceHeight * scale;
@@ -101,15 +105,20 @@ function updateScrollState() {
   raf = 0;
   const heroProgress = progressThrough(heroScene);
   const finalProgress = progressThrough(finalScene);
+  const heroVideoProgress = clamp(heroProgress / PROJECT_START);
+  const projectReveal = clamp((heroProgress - (PROJECT_START - 0.045)) / 0.045);
 
-  setScrubbedTime(heroVideo, heroProgress);
-  setScrubbedTime(finalVideo, finalProgress);
+  setScrubbedTime(heroVideo, heroVideoProgress);
+  setScrubbedTime(finalVideo, finalProgress, FINAL_VIDEO_START);
 
-  const heroOpacity = 1 - clamp((heroProgress - 0.08) / 0.25);
+  const heroOpacity = 1 - clamp((heroVideoProgress - 0.08) / 0.25);
   heroCopy.style.opacity = heroOpacity.toFixed(3);
 
-  const revealVideo = clamp((finalProgress - 0.02) / 0.16);
-  finalVideo.style.opacity = revealVideo.toFixed(3);
+  projectsLayer.style.opacity = projectReveal.toFixed(3);
+  projectsLayer.style.transform = `translateY(${(1 - projectReveal) * 18}px)`;
+  projectsLayer.classList.toggle('is-active', projectReveal > 0.5);
+  projectsLayer.setAttribute('aria-hidden', String(projectReveal <= 0.02));
+  scrollCue.style.opacity = (1 - projectReveal).toFixed(3);
 
   const contactsProgress = clamp((finalProgress - 0.68) / 0.22);
   contactsPanel.style.opacity = contactsProgress.toFixed(3);
@@ -154,7 +163,7 @@ caseControl.addEventListener('click', () => {
 });
 
 document.addEventListener('keydown', (event) => {
-  const projectRect = document.querySelector('.projects').getBoundingClientRect();
+  const projectRect = projectsLayer.getBoundingClientRect();
   const projectVisible = projectRect.top < window.innerHeight * 0.75 && projectRect.bottom > window.innerHeight * 0.25;
   if (!projectVisible || !['ArrowRight', 'ArrowLeft'].includes(event.key)) return;
 
@@ -174,17 +183,13 @@ function initializeMedia() {
 
   whenMetadataIsReady(heroVideo, () => {
     heroVideo.currentTime = 0;
+    alignLaptopScreen();
     updateScrollState();
   });
   heroVideo.addEventListener('seeked', () => continuePendingSeek(heroVideo));
 
-  whenMetadataIsReady(shellVideo, () => {
-    seekToEnd(shellVideo);
-    alignLaptopScreen();
-  });
-  whenMetadataIsReady(finalUnderlay, () => seekToEnd(finalUnderlay));
   whenMetadataIsReady(finalVideo, () => {
-    finalVideo.currentTime = 0;
+    finalVideo.currentTime = FINAL_VIDEO_START;
     updateScrollState();
   });
   finalVideo.addEventListener('seeked', () => continuePendingSeek(finalVideo));
