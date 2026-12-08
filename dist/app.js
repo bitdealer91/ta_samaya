@@ -33,7 +33,10 @@ const projects = [
 let activeProject = 0;
 let switchTimer = 0;
 let raf = 0;
+let mediaInitialized = false;
 const scrubState = new WeakMap();
+const objectUrls = [];
+const scrubVideos = [heroVideo, shellVideo, finalUnderlay, finalVideo];
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -160,27 +163,68 @@ document.addEventListener('keydown', (event) => {
   renderProject((activeProject + direction + projects.length) % projects.length);
 });
 
-[heroVideo, shellVideo, finalUnderlay, finalVideo].forEach((video) => {
+scrubVideos.forEach((video) => {
   video.pause();
   video.addEventListener('play', () => video.pause());
 });
 
-whenMetadataIsReady(heroVideo, () => {
-  heroVideo.currentTime = 0;
-  updateScrollState();
-});
-heroVideo.addEventListener('seeked', () => continuePendingSeek(heroVideo));
+function initializeMedia() {
+  if (mediaInitialized) return;
+  mediaInitialized = true;
 
-whenMetadataIsReady(shellVideo, () => {
-  seekToEnd(shellVideo);
-  alignLaptopScreen();
-});
-whenMetadataIsReady(finalUnderlay, () => seekToEnd(finalUnderlay));
-whenMetadataIsReady(finalVideo, () => {
-  finalVideo.currentTime = 0;
+  whenMetadataIsReady(heroVideo, () => {
+    heroVideo.currentTime = 0;
+    updateScrollState();
+  });
+  heroVideo.addEventListener('seeked', () => continuePendingSeek(heroVideo));
+
+  whenMetadataIsReady(shellVideo, () => {
+    seekToEnd(shellVideo);
+    alignLaptopScreen();
+  });
+  whenMetadataIsReady(finalUnderlay, () => seekToEnd(finalUnderlay));
+  whenMetadataIsReady(finalVideo, () => {
+    finalVideo.currentTime = 0;
+    updateScrollState();
+  });
+  finalVideo.addEventListener('seeked', () => continuePendingSeek(finalVideo));
+}
+
+function waitForMetadata(video) {
+  if (video.readyState >= 1 && Number.isFinite(video.duration)) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    video.addEventListener('loadedmetadata', resolve, { once: true });
+    video.addEventListener('error', () => reject(video.error || new Error('Video failed to load')), { once: true });
+  });
+}
+
+async function loadScrubMedia() {
+  const paths = [...new Set(scrubVideos.map((video) => video.dataset.src))];
+  try {
+    const loaded = await Promise.all(paths.map(async (path) => {
+      const response = await fetch(path, { cache: 'force-cache' });
+      if (!response.ok) throw new Error(`Video request failed: ${response.status}`);
+      const objectUrl = URL.createObjectURL(await response.blob());
+      objectUrls.push(objectUrl);
+      return [path, objectUrl];
+    }));
+    const urls = new Map(loaded);
+    scrubVideos.forEach((video) => {
+      video.src = urls.get(video.dataset.src);
+      video.load();
+    });
+    await Promise.all(scrubVideos.map(waitForMetadata));
+    initializeMedia();
   updateScrollState();
-});
-finalVideo.addEventListener('seeked', () => continuePendingSeek(finalVideo));
+  } catch (error) {
+    console.error('Unable to prepare scroll videos', error);
+    scrubVideos.forEach((video) => {
+      video.src = video.dataset.src;
+      video.load();
+    });
+    Promise.all(scrubVideos.map(waitForMetadata)).then(initializeMedia);
+  }
+}
 
 window.addEventListener('scroll', requestScrollUpdate, { passive: true });
 window.addEventListener('resize', () => {
@@ -188,7 +232,9 @@ window.addEventListener('resize', () => {
   requestScrollUpdate();
 }, { passive: true });
 window.addEventListener('pageshow', updateScrollState);
+window.addEventListener('pagehide', () => objectUrls.forEach((url) => URL.revokeObjectURL(url)), { once: true });
 
 renderProject(0);
 alignLaptopScreen();
 updateScrollState();
+loadScrubMedia();
