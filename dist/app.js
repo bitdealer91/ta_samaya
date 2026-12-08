@@ -33,6 +33,7 @@ const projects = [
 let activeProject = 0;
 let switchTimer = 0;
 let raf = 0;
+const scrubState = new WeakMap();
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -46,15 +47,35 @@ function progressThrough(element) {
 function setScrubbedTime(video, progress) {
   if (!Number.isFinite(video.duration) || video.duration <= 0) return;
   const target = clamp(progress) * Math.max(0, video.duration - 0.015);
-  if (Math.abs(video.currentTime - target) > 0.012) {
+  const state = scrubState.get(video) || { target: 0 };
+  state.target = target;
+  scrubState.set(video, state);
+
+  if (!video.seeking && Math.abs(video.currentTime - target) > 0.012) {
     video.currentTime = target;
   }
+}
+
+function continuePendingSeek(video) {
+  const state = scrubState.get(video);
+  if (!state || Math.abs(video.currentTime - state.target) <= 0.012) return;
+  requestAnimationFrame(() => {
+    if (!video.seeking) video.currentTime = state.target;
+  });
 }
 
 function seekToEnd(video) {
   if (!Number.isFinite(video.duration) || video.duration <= 0) return;
   video.pause();
   video.currentTime = Math.max(0, video.duration - 0.025);
+}
+
+function whenMetadataIsReady(video, callback) {
+  if (video.readyState >= 1 && Number.isFinite(video.duration)) {
+    callback();
+    return;
+  }
+  video.addEventListener('loadedmetadata', callback, { once: true });
 }
 
 function alignLaptopScreen() {
@@ -144,20 +165,22 @@ document.addEventListener('keydown', (event) => {
   video.addEventListener('play', () => video.pause());
 });
 
-heroVideo.addEventListener('loadedmetadata', () => {
+whenMetadataIsReady(heroVideo, () => {
   heroVideo.currentTime = 0;
   updateScrollState();
-}, { once: true });
+});
+heroVideo.addEventListener('seeked', () => continuePendingSeek(heroVideo));
 
-shellVideo.addEventListener('loadedmetadata', () => {
+whenMetadataIsReady(shellVideo, () => {
   seekToEnd(shellVideo);
   alignLaptopScreen();
-}, { once: true });
-finalUnderlay.addEventListener('loadedmetadata', () => seekToEnd(finalUnderlay), { once: true });
-finalVideo.addEventListener('loadedmetadata', () => {
+});
+whenMetadataIsReady(finalUnderlay, () => seekToEnd(finalUnderlay));
+whenMetadataIsReady(finalVideo, () => {
   finalVideo.currentTime = 0;
   updateScrollState();
-}, { once: true });
+});
+finalVideo.addEventListener('seeked', () => continuePendingSeek(finalVideo));
 
 window.addEventListener('scroll', requestScrollUpdate, { passive: true });
 window.addEventListener('resize', () => {
