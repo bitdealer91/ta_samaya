@@ -37,8 +37,9 @@ let mediaInitialized = false;
 const scrubState = new WeakMap();
 const objectUrls = [];
 const scrubVideos = [heroVideo, finalVideo];
-const PROJECT_START = 210 / 310;
-const FINAL_VIDEO_START = 1.65;
+const PROJECT_START = 210 / 400;
+const REVERSE_START = 290 / 400;
+const PROJECT_FADE = 18 / 400;
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
@@ -71,12 +72,6 @@ function continuePendingSeek(video) {
   });
 }
 
-function seekToEnd(video) {
-  if (!Number.isFinite(video.duration) || video.duration <= 0) return;
-  video.pause();
-  video.currentTime = Math.max(0, video.duration - 0.025);
-}
-
 function whenMetadataIsReady(video, callback) {
   if (video.readyState >= 1 && Number.isFinite(video.duration)) {
     callback();
@@ -105,20 +100,24 @@ function updateScrollState() {
   raf = 0;
   const heroProgress = progressThrough(heroScene);
   const finalProgress = progressThrough(finalScene);
-  const heroVideoProgress = clamp(heroProgress / PROJECT_START);
-  const projectReveal = clamp((heroProgress - (PROJECT_START - 0.045)) / 0.045);
+  const forwardProgress = clamp(heroProgress / PROJECT_START);
+  const reverseProgress = clamp((heroProgress - REVERSE_START) / (1 - REVERSE_START));
+  const heroVideoProgress = heroProgress <= REVERSE_START ? forwardProgress : 1 - reverseProgress;
+  const projectReveal = clamp((heroProgress - (PROJECT_START - PROJECT_FADE)) / PROJECT_FADE);
+  const projectHide = 1 - clamp((heroProgress - REVERSE_START) / PROJECT_FADE);
+  const projectPresence = Math.min(projectReveal, projectHide);
 
   setScrubbedTime(heroVideo, heroVideoProgress);
-  setScrubbedTime(finalVideo, finalProgress, FINAL_VIDEO_START);
+  setScrubbedTime(finalVideo, finalProgress);
 
-  const heroOpacity = 1 - clamp((heroVideoProgress - 0.08) / 0.25);
+  const heroOpacity = 1 - clamp((forwardProgress - 0.08) / 0.25);
   heroCopy.style.opacity = heroOpacity.toFixed(3);
 
-  projectsLayer.style.opacity = projectReveal.toFixed(3);
-  projectsLayer.style.transform = `translateY(${(1 - projectReveal) * 18}px)`;
-  projectsLayer.classList.toggle('is-active', projectReveal > 0.5);
-  projectsLayer.setAttribute('aria-hidden', String(projectReveal <= 0.02));
-  scrollCue.style.opacity = (1 - projectReveal).toFixed(3);
+  projectsLayer.style.opacity = projectPresence.toFixed(3);
+  projectsLayer.style.transform = `translateY(${(1 - projectPresence) * 18}px)`;
+  projectsLayer.classList.toggle('is-active', projectPresence > 0.5);
+  projectsLayer.setAttribute('aria-hidden', String(projectPresence <= 0.02));
+  scrollCue.style.opacity = (1 - clamp(heroProgress / 0.1)).toFixed(3);
 
   const contactsProgress = clamp((finalProgress - 0.68) / 0.22);
   contactsPanel.style.opacity = contactsProgress.toFixed(3);
@@ -189,7 +188,7 @@ function initializeMedia() {
   heroVideo.addEventListener('seeked', () => continuePendingSeek(heroVideo));
 
   whenMetadataIsReady(finalVideo, () => {
-    finalVideo.currentTime = FINAL_VIDEO_START;
+    finalVideo.currentTime = 0;
     updateScrollState();
   });
   finalVideo.addEventListener('seeked', () => continuePendingSeek(finalVideo));
