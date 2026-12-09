@@ -12,21 +12,51 @@ const caseControl = document.querySelector('#case-control');
 const projectCopy = document.querySelector('#project-copy');
 const projectName = document.querySelector('#project-name');
 const projectDescription = document.querySelector('#project-description');
-const projectVisuals = [...document.querySelectorAll('.project-visual')];
+const projectMeta = document.querySelector('#project-meta');
+const projectLink = document.querySelector('#project-link');
+const projectMedia = [...document.querySelectorAll('.project-media')];
 const screenComposite = document.querySelector('#screen-composite');
 
 const projects = [
   {
-    name: 'vôtre design',
-    description: 'свет, который формирует пространство,<br>создан для выразительных интерьеров.',
+    name: 'золотое яблоко',
+    meta: 'AI COMMERCIAL · SPEC',
+    description: 'я создала рекламный AI-концепт для beauty-бренда: от футуристичного мира до узнаваемого продукта. показываю, как может выглядеть кампания без классической съёмки.',
+    href: 'https://www.youtube.com/shorts/r26Uf8A77SA',
+    linkLabel: 'смотреть полностью',
   },
   {
-    name: 'signature',
-    description: 'современная интерпретация офисного стиля,<br>уверенная эстетика нового поколения.',
+    name: 'мини-сериал',
+    meta: 'AI SERIES · 428K BEST EPISODE',
+    description: 'я собираю короткие драмы как полноценные сериалы — с героями, конфликтом и клиффхэнгером. эпизоды другого моего проекта набирали 428 тыс. и 127 тыс. просмотров.',
+    href: 'https://www.youtube.com/shorts/mQznhNuRjv0',
+    linkLabel: 'смотреть полностью',
   },
   {
-    name: 'velora',
-    description: 'для тех, кто ценит тихую уверенность и безупречное качество.<br>каждая одежда создаётся, чтобы чувствовать себя мощным.',
+    name: 'web3 lootbox',
+    meta: 'WEB3 PRODUCT · 20K PARTICIPANTS',
+    description: 'я разработала визуальную концепцию и интерфейс клиентской lootbox-платформы. через механику с подключением кошелька и случайной наградой прошли около 20 тыс. участников.',
+    href: 'https://nicolab.studio/',
+    linkLabel: 'смотреть кейс',
+  },
+  {
+    name: 'nico studio',
+    meta: 'STUDIO WEBSITE · WEB DESIGN',
+    description: 'я создала визуальную систему и дизайн сайта нашей продуктовой студии — от позиционирования launch crew до подачи услуг, ролей и реальных кейсов.',
+    href: 'https://nicolab.studio/',
+    linkLabel: 'открыть сайт',
+  },
+  {
+    name: 'гроза',
+    meta: 'AI ANIMATION · SHORT FILM',
+    description: 'я превратила пьесу А. Н. Островского в трёхминутный анимационный фильм: разработала образы героев, атмосферу русской провинции и цельную драматургию.',
+    href: 'https://www.youtube.com/shorts/EQMU74dRMWI',
+    linkLabel: 'смотреть полностью',
+  },
+  {
+    name: 'juicy',
+    meta: 'WEB CONCEPT · MOTION',
+    description: 'я разработала веб-концепт для бренда напитков: вкус стал цветовым кодом, а каталог — яркой интерактивной историей с крупной типографикой и плавными переходами.',
   },
 ];
 
@@ -34,6 +64,7 @@ let activeProject = 0;
 let switchTimer = 0;
 let raf = 0;
 let mediaInitialized = false;
+let projectsWereActive = false;
 const scrubState = new WeakMap();
 const objectUrls = [];
 const scrubVideos = [heroVideo, finalVideo];
@@ -119,8 +150,19 @@ function updateScrollState() {
 
   projectsLayer.style.opacity = projectPresence.toFixed(3);
   projectsLayer.style.transform = `translateY(${(1 - projectPresence) * 18}px)`;
-  projectsLayer.classList.toggle('is-active', projectPresence > 0.5);
+  const projectsAreActive = projectPresence > 0.5;
+  projectsLayer.classList.toggle('is-active', projectsAreActive);
   projectsLayer.setAttribute('aria-hidden', String(projectPresence <= 0.02));
+  if (projectsAreActive !== projectsWereActive) {
+    const activeVideo = projectMedia[activeProject];
+    if (projectsAreActive) {
+      activeVideo.currentTime = 0;
+      activeVideo.play().catch(() => {});
+    } else {
+      activeVideo.pause();
+    }
+    projectsWereActive = projectsAreActive;
+  }
   scrollCue.style.opacity = (1 - clamp(heroProgress / 0.1)).toFixed(3);
 
   const contactsProgress = clamp((finalProgress - 0.68) / 0.22);
@@ -141,12 +183,29 @@ function renderProject(index) {
   activeProject = index;
   const item = projects[index];
   projectName.textContent = item.name;
-  projectDescription.innerHTML = item.description;
+  projectMeta.textContent = `${String(index + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')} · ${item.meta}`;
+  projectDescription.textContent = item.description;
 
-  projectVisuals.forEach((visual, visualIndex) => {
-    const active = visualIndex === index;
-    visual.classList.toggle('is-active', active);
-    visual.setAttribute('aria-hidden', String(!active));
+  if (item.href) {
+    projectLink.href = item.href;
+    projectLink.textContent = item.linkLabel;
+    projectLink.hidden = false;
+  } else {
+    projectLink.hidden = true;
+    projectLink.removeAttribute('href');
+  }
+
+  projectMedia.forEach((video, videoIndex) => {
+    const active = videoIndex === index;
+    video.classList.toggle('is-active', active);
+    video.setAttribute('aria-hidden', String(!active));
+    if (active) {
+      video.currentTime = 0;
+      if (projectsLayer.classList.contains('is-active')) video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
   });
 
   const isLast = index === projects.length - 1;
@@ -242,6 +301,11 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 window.addEventListener('pageshow', updateScrollState);
 window.addEventListener('pagehide', () => objectUrls.forEach((url) => URL.revokeObjectURL(url)), { once: true });
+document.addEventListener('visibilitychange', () => {
+  const activeVideo = projectMedia[activeProject];
+  if (document.hidden) activeVideo?.pause();
+  else if (projectsLayer.classList.contains('is-active')) activeVideo?.play().catch(() => {});
+});
 
 renderProject(0);
 alignLaptopScreen();
