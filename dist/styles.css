@@ -298,6 +298,18 @@ a {
   transform: scale(1);
 }
 
+.project-media--contain {
+  object-fit: contain;
+}
+
+.project-media--lootbox {
+  background: #080411;
+}
+
+.project-media--studio {
+  background: #f1f1ef;
+}
+
 .project-visual {
   position: absolute;
   inset: 0;
