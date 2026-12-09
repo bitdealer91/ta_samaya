@@ -23,7 +23,7 @@
       <nav class="main-nav" aria-label="Разделы портфолио">
         <a href="#portfolio">портфолио</a>
         <a href="#contacts">контакты</a>
-        <a class="discuss-link" href="#contacts">обсудить проект&nbsp;→</a>
+        <a class="discuss-link" href="#contacts" data-open-contact-form>обсудить проект&nbsp;→</a>
       </nav>
     </header>
 
@@ -109,6 +109,10 @@
                 <span>телефон · пример</span>
                 <strong>+7 999 123-45-67</strong>
               </a>
+              <button class="contact-form-trigger" type="button" data-open-contact-form>
+                <span>есть проект?</span>
+                <strong>оставить заявку</strong>
+              </button>
             </div>
           </div>
 
@@ -116,6 +120,53 @@
         </div>
       </section>
     </main>
+
+    <div class="contact-modal" id="contact-modal" hidden>
+      <button class="contact-modal__backdrop" type="button" data-close-contact-form aria-label="Закрыть форму"></button>
+      <section class="contact-dialog" role="dialog" aria-modal="true" aria-labelledby="contact-dialog-title">
+        <div class="contact-dialog__head">
+          <div>
+            <p class="contact-dialog__eyebrow">новый проект</p>
+            <h2 id="contact-dialog-title">расскажите о задаче</h2>
+            <p>оставьте контакт и пару слов о проекте — я отвечу вам лично.</p>
+          </div>
+          <button class="contact-dialog__close" type="button" data-close-contact-form aria-label="Закрыть форму">закрыть</button>
+        </div>
+
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="contact-form__error" id="contact-form-error" role="alert" hidden></div>
+          <div class="contact-form__grid">
+            <label>
+              <span>email</span>
+              <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" />
+            </label>
+            <label>
+              <span>telegram</span>
+              <input name="telegram" type="text" autocomplete="off" placeholder="@username" />
+            </label>
+          </div>
+          <label>
+            <span>что нужно сделать?</span>
+            <textarea name="message" rows="5" placeholder="коротко опишите задачу, сроки и желаемый результат"></textarea>
+          </label>
+          <label class="contact-form__honeypot" aria-hidden="true">
+            <span>сайт</span>
+            <input name="website" type="text" tabindex="-1" autocomplete="off" />
+          </label>
+          <div class="contact-form__footer">
+            <p>обязательно: сообщение и email или telegram</p>
+            <button class="contact-form__submit" type="submit">отправить</button>
+          </div>
+        </form>
+
+        <div class="contact-success" id="contact-success" hidden>
+          <span aria-hidden="true">✓</span>
+          <h3>спасибо! я получила сообщение.</h3>
+          <p>свяжусь с вами по указанному контакту.</p>
+          <button type="button" data-close-contact-form>готово</button>
+        </div>
+      </section>
+    </div>
 
     <noscript>
       <div class="noscript">Для интерактивной прокрутки включите JavaScript.</div>

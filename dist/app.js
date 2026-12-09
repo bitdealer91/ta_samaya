@@ -16,6 +16,14 @@ const projectMeta = document.querySelector('#project-meta');
 const projectLink = document.querySelector('#project-link');
 const projectMedia = [...document.querySelectorAll('.project-media')];
 const screenComposite = document.querySelector('#screen-composite');
+const contactModal = document.querySelector('#contact-modal');
+const contactForm = document.querySelector('#contact-form');
+const contactFormError = document.querySelector('#contact-form-error');
+const contactSuccess = document.querySelector('#contact-success');
+const contactSubmit = contactForm.querySelector('.contact-form__submit');
+const contactTriggers = [...document.querySelectorAll('[data-open-contact-form]')];
+const contactClosers = [...document.querySelectorAll('[data-close-contact-form]')];
+const CONTACT_ENDPOINT = 'https://nicolab.studio/api/contact';
 
 const projects = [
   {
@@ -65,6 +73,8 @@ let switchTimer = 0;
 let raf = 0;
 let mediaInitialized = false;
 let projectsWereActive = false;
+let modalCloseTimer = 0;
+let previousFocus = null;
 const scrubState = new WeakMap();
 const objectUrls = [];
 const scrubVideos = [heroVideo, finalVideo];
@@ -305,6 +315,91 @@ document.addEventListener('visibilitychange', () => {
   const activeVideo = projectMedia[activeProject];
   if (document.hidden) activeVideo?.pause();
   else if (projectsLayer.classList.contains('is-active')) activeVideo?.play().catch(() => {});
+});
+
+function showContactError(message) {
+  contactFormError.textContent = message;
+  contactFormError.hidden = !message;
+}
+
+function openContactForm(event) {
+  event?.preventDefault();
+  clearTimeout(modalCloseTimer);
+  previousFocus = document.activeElement;
+  contactForm.hidden = false;
+  contactSuccess.hidden = true;
+  showContactError('');
+  contactModal.hidden = false;
+  document.body.classList.add('modal-open');
+  requestAnimationFrame(() => {
+    contactModal.classList.add('is-open');
+    document.querySelector('#contact-email')?.focus();
+  });
+}
+
+function closeContactForm() {
+  contactModal.classList.remove('is-open');
+  document.body.classList.remove('modal-open');
+  clearTimeout(modalCloseTimer);
+  modalCloseTimer = window.setTimeout(() => {
+    contactModal.hidden = true;
+    previousFocus?.focus?.();
+  }, 280);
+}
+
+function validateContactPayload(payload) {
+  if (!payload.email && !payload.telegram) return 'укажите email или telegram.';
+  if (!payload.message) return 'расскажите хотя бы немного о задаче.';
+  if (payload.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return 'проверьте адрес email.';
+  if (payload.telegram && !/^@?[\w\d_]{3,32}$/.test(payload.telegram)) return 'укажите telegram в формате @username.';
+  return '';
+}
+
+contactTriggers.forEach((trigger) => trigger.addEventListener('click', openContactForm));
+contactClosers.forEach((closer) => closer.addEventListener('click', closeContactForm));
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !contactModal.hidden) closeContactForm();
+});
+
+contactForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const data = new FormData(contactForm);
+  const payload = {
+    email: String(data.get('email') || '').trim(),
+    telegram: String(data.get('telegram') || '').trim(),
+    message: String(data.get('message') || '').trim(),
+  };
+  const validationError = validateContactPayload(payload);
+  showContactError(validationError);
+  if (validationError) return;
+
+  if (String(data.get('website') || '').trim()) {
+    contactForm.hidden = true;
+    contactSuccess.hidden = false;
+    return;
+  }
+
+  contactSubmit.disabled = true;
+  contactSubmit.textContent = 'отправляю…';
+  try {
+    await fetch(CONTACT_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(payload),
+    });
+    contactForm.reset();
+    contactForm.hidden = true;
+    contactSuccess.hidden = false;
+  } catch {
+    showContactError('не получилось отправить сообщение. попробуйте ещё раз или напишите мне в telegram.');
+  } finally {
+    contactSubmit.disabled = false;
+    contactSubmit.textContent = 'отправить';
+  }
 });
 
 renderProject(0);
