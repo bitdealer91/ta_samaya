@@ -734,14 +734,6 @@ a {
   letter-spacing: -.03em;
 }
 
-.contact-form-trigger {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.contact-form-trigger span {
-  color: rgba(246,247,250,.62);
-}
 
 .contact-modal[hidden] {
   display: none;
